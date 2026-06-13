@@ -1,0 +1,158 @@
+#include <iostream>
+#include <vector>
+
+using namespace std;
+
+// Function declarations
+void resetBoard(char board[3][3]);
+void displayBoard(const char board[3][3]);
+bool placeMarker(char board[3][3], int slot, char marker);
+bool checkWin(const char board[3][3], char marker);
+bool checkTie(const char board[3][3]);
+void changePlayer(char& currentMarker, string& currentPlayer, string p1, string p2);
+
+int main() {
+    string player1, player2;
+    char replayChoice;
+
+    cout << "=========================================\n";
+    cout << "         WELCOME TO TIC-TAC-TOE          \n";
+    cout << "=========================================\n";
+    cout << "Enter Name for Player 1 (X): ";
+    getline(cin, player1);
+    cout << "Enter Name for Player 2 (O): ";
+    getline(cin, player2);
+
+    do {
+        // Core game configurations
+        char board[3][3];
+        resetBoard(board);
+        
+        string currentPlayerName = player1;
+        char currentMarker = 'X';
+        bool gameWon = false;
+        bool gameTie = false;
+
+        // Main Gameplay Loop
+        while (!gameWon && !gameTie) {
+            displayBoard(board);
+            int slot;
+            
+            cout << currentPlayerName << " (" << currentMarker << "), enter your move (1-9): ";
+            while (!(cin >> slot) || slot < 1 || slot > 9) {
+                cout << "Invalid slot! Please enter a number between 1 and 9: ";
+                cin.clear();
+                cin.ignore(123, '\n');
+            }
+
+            // Attempt to place marker on the array matrix
+            if (placeMarker(board, slot, currentMarker)) {
+                // Check if this move triggers a win or a tie condition
+                gameWon = checkWin(board, currentMarker);
+                if (gameWon) {
+                    displayBoard(board);
+                    cout << "\nCongratulations! " << currentPlayerName << " wins the match!\n";
+                    break;
+                }
+
+                gameTie = checkTie(board);
+                if (gameTie) {
+                    displayBoard(board);
+                    cout << "\nIt's a tie! Well played both teams.\n";
+                    break;
+                }
+
+                // Switch turn
+                changePlayer(currentMarker, currentPlayerName, player1, player2);
+            } else {
+                cout << "\nThat slot is already occupied! Try a different move.\n";
+            }
+        }
+
+        // Replay Functionality Option
+        cout << "\nDo you want to play again? (y/n): ";
+        cin >> replayChoice;
+        cin.ignore(); // Clean residual data from input streams
+
+    } while (replayChoice == 'y' || replayChoice == 'Y');
+
+    cout << "\nThank you for playing Tic-Tac-Toe! Goodbye!\n";
+    return 0;
+}
+
+// Resets or initializes the 2D array board with placeholder numbers
+void resetBoard(char board[3][3]) {
+    char initialChar = '1';
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            board[i][j] = initialChar++;
+        }
+    }
+}
+
+// Feature 2: Displays the grid dynamically in real-time matrix layout
+void displayBoard(const char board[3][3]) {
+    cout << "\n";
+    cout << "     |     |     \n";
+    cout << "  " << board[0][0] << "  |  " << board[0][1] << "  |  " << board[0][2] << "  \n";
+    cout << "_____|_____|_____\n";
+    cout << "     |     |     \n";
+    cout << "  " << board[1][0] << "  |  " << board[1][1] << "  |  " << board[1][2] << "  \n";
+    cout << "_____|_____|_____\n";
+    cout << "     |     |     \n";
+    cout << "  " << board[2][0] << "  |  " << board[2][1] << "  |  " << board[2][2] << "  \n";
+    cout << "     |     |     \n";
+    cout << "\n";
+}
+
+// Maps the linear choices 1-9 to exact 2D matrix indices row/col
+bool placeMarker(char board[3][3], int slot, char marker) {
+    // Math conversion: slot 5 -> row index 1, col index 1
+    int row = (slot - 1) / 3;
+    int col = (slot - 1) % 3;
+
+    // Check if slot contains a number placeholder or an X/O marker
+    if (board[row][col] != 'X' && board[row][col] != 'O') {
+        board[row][col] = marker;
+        return true;
+    }
+    return false;
+}
+
+// Feature 3: Win Detection Logic
+bool checkWin(const char board[3][3], char marker) {
+    // Check Rows and Columns matching matrices
+    for (int i = 0; i < 3; i++) {
+        if (board[i][0] == marker && board[i][1] == marker && board[i][2] == marker) return true;
+        if (board[0][i] == marker && board[1][i] == marker && board[2][i] == marker) return true;
+    }
+    // Check Diagonal cross configurations
+    if (board[0][0] == marker && board[1][1] == marker && board[2][2] == marker) return true;
+    if (board[0][2] == marker && board[1][1] == marker && board[2][0] == marker) return true;
+
+    return false;
+}
+
+// Feature 3: Loss/Tie Detection Logic
+bool checkTie(const char board[3][3]) {
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            // If any placeholder number digit remains, the board isn't filled yet
+            if (board[i][j] != 'X' && board[i][j] != 'O') {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+// Toggles players and structural marks smoothly after a validated turn sequence
+void changePlayer(char& currentMarker, string& currentPlayer, string p1, string p2) {
+    if (currentMarker == 'X') {
+        currentMarker = 'O';
+        currentPlayer = p2;
+    } else {
+        currentMarker = 'X';
+        currentPlayer = p1;
+    }
+}
